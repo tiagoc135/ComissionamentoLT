@@ -1,4 +1,4 @@
-# Comissionamento LT Simplificado — v0.6.0
+# Comissionamento LT Simplificado — v0.7.0
 
 ## O que já funciona
 - Escolha do **diretório de dados** na primeira execução (e troca depois, em Arquivo ou Configurações)
@@ -16,6 +16,19 @@
 
 > Instalação, avisos do Windows (SmartScreen/antivírus), requisitos e solução de problemas:
 > veja **LEIA-ME_INSTALACAO.txt** (também no menu Ajuda e no menu Iniciar).
+
+## Novidades da v0.7.0
+- **Modo uso individual**: na primeira execução (ou em Arquivo → Trocar pasta de dados / modo de
+  uso) escolha entre *uso individual* (pasta no computador, sem internet, sem OneDrive e sem trava
+  de edição) e *trabalho em equipe* (como antes). A escolha fica registrada por pasta; pastas já
+  usadas em equipe (com `.sessao`) sempre abrem no modo equipe, para não haver conflito.
+- **Projeto de exemplo**: LT fictícia com 120 torres em 3 trechos, pendências de vários tipos
+  (com fotos ilustrativas e soluções), programação, agenda e equipamentos — na tela de
+  boas-vindas ou em Ajuda → Abrir o projeto de exemplo.
+- Na tela de “Sem conexão” do modo equipe, o botão “Outra pasta ou uso individual…” permite
+  continuar sozinho.
+- Código aberto (licença MIT), README, política de privacidade e de assinatura de código;
+  GitHub Actions anexa instalador, .zip portátil e SHA-256 a cada Release publicada.
 
 ## Novidades da v0.6.0
 - **Tipos de pendência configuráveis** (Cadastros → Tipos de pendência): além de impeditiva e não

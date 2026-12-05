@@ -6,4 +6,4 @@ build/work/
 build/instalador/
 *.spec.bak
 .pytest_cache/
-capturas/
+/capturas/

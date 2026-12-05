@@ -19,6 +19,14 @@ cadastro das torres, <b>pendências</b> (impeditivas ou não ao comissionamento)
 <b>agenda</b> de marcos, <b>equipamentos</b>, <b>dashboard</b> e relatórios em <b>PDF/Excel</b>.</p>
 <p>As abas no topo levam a cada área. O menu <b>Ajuda → Tour guiado</b> mostra na tela onde fica
 cada função.</p>
+<h3>Modos de uso</h3>
+<ul><li><b>Uso individual</b>: os dados ficam numa pasta do seu computador; não precisa de
+internet nem de OneDrive.</li>
+<li><b>Trabalho em equipe</b>: todos usam a mesma pasta sincronizada pelo OneDrive/SharePoint;
+um edita por vez e os outros acompanham.</li>
+<li><b>Projeto de exemplo</b>: uma LT fictícia para explorar o programa (Ajuda → Abrir o projeto
+de exemplo).</li></ul>
+<p>Troque de pasta ou de modo em <b>Arquivo → Trocar pasta de dados / modo de uso</b>.</p>
 <h3>Fluxo típico</h3>
 <ol><li>Cadastre as listas, tipos de torre e fases em <b>Cadastros → Pré-definições</b>.</li>
 <li>Cadastre as torres (uma a uma ou em lote).</li>
@@ -88,7 +96,7 @@ na lista) e gere PDF (um por torre ou único) ou Excel.</li>
 <li><b>Compartilhar no WhatsApp</b>: no resumo da torre e na programação, monta um texto
 organizado que pode ser copiado ou aberto direto no WhatsApp.</li></ul>"""),
     ("Vários usuários (OneDrive)", """
-<h2>Uso por vários usuários</h2>
+<h2>Uso por vários usuários (modo equipe)</h2>
 <p>Os dados ficam numa pasta compartilhada do OneDrive. Só uma pessoa edita por vez: quem
 abriu primeiro fica com a <b>edição</b>; os demais entram em <b>modo somente leitura</b> e veem
 quem está editando.</p>

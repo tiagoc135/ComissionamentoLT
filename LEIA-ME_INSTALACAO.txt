@@ -1,5 +1,5 @@
 ﻿=====================================================================================
-  COMISSIONAMENTO LT SIMPLIFICADO — LEIA-ME DE INSTALAÇÃO (versão 0.6.0)
+  COMISSIONAMENTO LT SIMPLIFICADO — LEIA-ME DE INSTALAÇÃO (versão 0.7.0)
 =====================================================================================
 
 Este guia explica como instalar o programa no Windows, o que fazer se o Windows ou o
@@ -20,10 +20,10 @@ antivírus disser que ele é perigoso, e como resolver os problemas mais comuns.
 -------------------------------------------------------------------------------------
 1. ARQUIVOS FORNECIDOS
 -------------------------------------------------------------------------------------
-  • Setup_ComissionamentoLT_0.6.0.exe  -> INSTALADOR (recomendado). Cria atalhos no menu
+  • Setup_ComissionamentoLT_0.7.0.exe  -> INSTALADOR (recomendado). Cria atalhos no menu
                                           Iniciar/área de trabalho e permite as notificações
                                           do Windows com o programa fechado.
-  • ComissionamentoLT_0.6.0_portatil.zip -> VERSÃO PORTÁTIL: basta descompactar e executar
+  • ComissionamentoLT_0.7.0_portatil.zip -> VERSÃO PORTÁTIL: basta descompactar e executar
                                           ComissionamentoLT.exe (útil quando não é permitido
                                           instalar programas).
 
@@ -38,9 +38,10 @@ antivírus disser que ele é perigoso, e como resolver os problemas mais comuns.
     Recomendado ..... Windows 10 22H2 ou Windows 11 (64 bits), com atualizações em dia
     Não funciona .... Windows 7/8/8.1 e qualquer Windows de 32 bits
     Windows em ARM .. funciona no Windows 11 ARM (emulação x64), um pouco mais lento
-    OneDrive ........ aplicativo OneDrive instalado, conectado e sincronizando a pasta
-                      compartilhada do projeto (OneDrive pessoal, OneDrive corporativo ou
-                      biblioteca do SharePoint/Teams sincronizada)
+    OneDrive ........ SOMENTE no modo equipe: aplicativo OneDrive instalado, conectado e
+                      sincronizando a pasta compartilhada do projeto (OneDrive pessoal,
+                      OneDrive corporativo ou biblioteca do SharePoint/Teams sincronizada).
+                      No modo USO INDIVIDUAL não é preciso OneDrive nem internet.
     Leitor de PDF e Excel (ou equivalente) para abrir os relatórios e as planilhas exportadas
     Não é preciso instalar Python, .NET nem Visual C++ — tudo já vem dentro do programa.
 
@@ -48,22 +49,23 @@ antivírus disser que ele é perigoso, e como resolver os problemas mais comuns.
                       Mínimo                         Recomendado
     Processador ..... 2 núcleos, 64 bits, ~2 GHz      4 núcleos ou mais
     Memória RAM ..... 4 GB                           8 GB ou mais
-    Disco ........... 400 MB para o programa          SSD; reserve espaço no OneDrive
-                      + espaço para fotos/vídeos      para as evidências (fotos e vídeos
-                        e relatórios                  costumam ocupar vários GB)
+    Disco ........... 400 MB para o programa          SSD; reserve espaço (no disco ou no
+                      + espaço para fotos/vídeos      OneDrive) para as evidências (fotos e
+                        e relatórios                  vídeos costumam ocupar vários GB)
     Tela ............ 1366 x 768                     1920 x 1080
-    Internet ........ obrigatória para editar          banda larga estável
-                      (o OneDrive precisa sincronizar)
+    Internet ........ uso individual: não precisa    modo equipe: banda larga estável
+                      modo equipe: obrigatória        (o OneDrive precisa sincronizar)
 
   PERMISSÕES
     • Não é preciso ser administrador: escolha "Instalar apenas para mim" no instalador.
-    • É preciso permissão de LEITURA e GRAVAÇÃO na pasta compartilhada do OneDrive.
+    • É preciso permissão de LEITURA e GRAVAÇÃO na pasta de dados (no modo equipe, na
+      pasta compartilhada do OneDrive).
 
 
 -------------------------------------------------------------------------------------
 3. INSTALAÇÃO PASSO A PASSO (INSTALADOR)
 -------------------------------------------------------------------------------------
-  1. Copie o arquivo Setup_ComissionamentoLT_0.6.0.exe para o computador (por exemplo,
+  1. Copie o arquivo Setup_ComissionamentoLT_0.7.0.exe para o computador (por exemplo,
      para a pasta Downloads). Evite executar direto de um pendrive ou de dentro do e-mail.
   2. Dê dois cliques no arquivo.
      - Se aparecer "O Windows protegeu o computador", veja a seção 6.
@@ -100,12 +102,19 @@ antivírus disser que ele é perigoso, e como resolver os problemas mais comuns.
 -------------------------------------------------------------------------------------
   1. Informe seu NOME (aparece para os outros usuários e no histórico). Pode ser trocado
      depois em Usuário -> Alterar meu nome de usuário.
-  2. Escolha a PASTA DE DADOS do projeto: a pasta compartilhada do OneDrive/SharePoint
-     combinada com a equipe (todos devem apontar para a mesma pasta).
-     Dica: no Explorador de Arquivos, clique com o botão direito nessa pasta e escolha
-     "Sempre manter neste dispositivo".
-  3. O programa verifica a internet e a pasta. Se ninguém estiver editando, você entra
-     editando; senão, entra em SOMENTE LEITURA e pode usar "Solicitar edição".
+  2. Escolha COMO VAI USAR o programa:
+     • USO INDIVIDUAL — os dados ficam numa pasta do seu computador (sugestão:
+       Documentos\Comissionamento LT). Não precisa de internet nem de OneDrive. Prefira
+       uma pasta que NÃO esteja dentro do OneDrive.
+     • TRABALHO EM EQUIPE — escolha a pasta compartilhada do OneDrive/SharePoint combinada
+       com a equipe (todos devem apontar para a mesma pasta). Dica: no Explorador de
+       Arquivos, clique com o botão direito nessa pasta e escolha "Sempre manter neste
+       dispositivo". O programa verifica a internet e a pasta; se ninguém estiver editando,
+       você entra editando; senão, entra em SOMENTE LEITURA e pode usar "Solicitar edição".
+     • PROJETO DE EXEMPLO — abre uma LT fictícia com 120 torres para conhecer o programa
+       (fica em Documentos\Comissionamento LT - Exemplo; pode ser apagada depois).
+  3. Para trocar de pasta ou de modo depois: Arquivo -> Trocar pasta de dados / modo de uso.
+     O exemplo também pode ser aberto em Ajuda -> Abrir o projeto de exemplo.
   4. Na primeira vez é oferecido um tour guiado (também em Ajuda -> Tour guiado).
 
 
@@ -185,7 +194,10 @@ antivírus disser que ele é perigoso, e como resolver os problemas mais comuns.
   • Janela fora da tela (dois monitores) .... Alt+Espaço -> Mover, ou Windows+Seta.
   • Executou de dentro do .zip .............. Extraia primeiro (seção 4).
 
-  CONEXÃO E ONEDRIVE
+  CONEXÃO E ONEDRIVE (modo equipe)
+  • Só quer usar sozinho, sem OneDrive ... Arquivo -> Trocar pasta de dados / modo de uso ->
+      "Uso individual". Na tela de "Sem conexão", use "Outra pasta ou uso individual" e escolha o
+      uso individual.
   • "Sem conexão com a internet" (mas a internet funciona) ... Rede corporativa com proxy
       ou firewall bloqueando o teste de conexão do Windows. Peça à TI para liberar o acesso
       a www.msftconnecttest.com e saída HTTPS. As barrinhas de sinal podem mostrar sinal
@@ -239,10 +251,10 @@ antivírus disser que ele é perigoso, e como resolver os problemas mais comuns.
 
   ONDE FICAM AS INFORMAÇÕES
     • Dados do projeto (banco, anexos, relatórios, exportações, backups):
-        na pasta compartilhada escolhida (OneDrive/SharePoint).
+        na pasta de dados escolhida (no computador ou, no modo equipe, no OneDrive/SharePoint).
     • Preferências deste usuário (nome, pasta escolhida, notificações, acessibilidade):
         %APPDATA%\ComissionamentoLT
-    • Cópias locais de trabalho/leitura do banco (não sincronizadas):
+    • Cópias locais de trabalho/leitura do banco (modo equipe, não sincronizadas):
         %LOCALAPPDATA%\ComissionamentoLT
     (Para abrir: tecle Windows+R, cole o caminho e tecle Enter.)
 

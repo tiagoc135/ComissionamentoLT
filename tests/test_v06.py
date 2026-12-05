@@ -280,3 +280,26 @@ def test_migracao_4_renomeia_tipos(tmp_path):
     assert len([t for t in c.tipos_torre.listar() if t.padrao]) == 3
     assert sql4
     c.fechar()
+
+
+# ------------------------------------------------------------------ v0.7: modos e exemplo
+def test_modos_de_uso_e_exemplo(tmp_path, monkeypatch):
+    from comissionamento.app.app_config import AppConfig
+    from comissionamento.services import exemplo
+    monkeypatch.setenv("COMISSIONAMENTO_CONFIG_DIR", str(tmp_path / "cfg"))
+    cfg = AppConfig()
+    pasta = tmp_path / "Meu projeto"
+    assert cfg.modo(str(pasta)) == "EQUIPE"            # pastas antigas eram de equipe
+    cfg.definir_modo(str(pasta), "INDIVIDUAL")
+    cfg.salvar()
+    assert AppConfig.carregar().modo(str(pasta)) == "INDIVIDUAL"
+    assert AppConfig.carregar().modo(None) == "INDIVIDUAL"
+    c = Contexto(str(tmp_path / "ex"))
+    exemplo.criar(c, tmp_path / "fotos")
+    assert len(c.torres.listar_resumo()) == 120 and exemplo.eh_exemplo(c.paths.raiz)
+    assert len(c.pendencias.listar_todas()) > 20 and c.programacao.listar()
+    assert {"Segurança", "Documentação"} <= {t.nome for t in tp.listar()}
+    from comissionamento.services.relatorio_pdf import GeradorRelatorio
+    pdf = GeradorRelatorio(c).gerar([c.torres.listar_resumo()[0].id], tmp_path / "t1.pdf")
+    assert pdf.stat().st_size > 5000
+    c.fechar()

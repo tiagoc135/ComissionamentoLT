@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modelo: pasta do programa enviada pelo GitHub Actions (ZIP com ComissionamentoLT.exe na raiz) -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="ComissionamentoLT.exe" product-name="Comissionamento LT Simplificado">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

@@ -3,7 +3,8 @@
 Programa gratuito e de código aberto para Windows que organiza o **comissionamento de linhas de
 transmissão torre a torre**: cadastro das torres, pendências com fotos e documentos, soluções,
 programação das fases, agenda, equipamentos, dashboard e relatórios em PDF e Excel. Feito para
-linhas com centenas de torres e para equipes que trabalham numa mesma pasta do OneDrive.
+linhas com centenas de torres. Pode ser usado **sozinho, numa pasta do seu computador**, ou **em
+equipe**, numa pasta compartilhada do OneDrive/SharePoint.
 
 ![Tela principal](docs/capturas/01_tela_principal.png)
 
@@ -21,6 +22,16 @@ Antes de instalar, leia o **[LEIA-ME de instalação](LEIA-ME_INSTALACAO.txt)**:
 passo e o que fazer se o Windows mostrar *"O Windows protegeu o computador"* (o programa ainda não
 tem assinatura digital — veja a [política de assinatura](CODE_SIGNING_POLICY.md)). Cada versão
 publica o código SHA-256 dos arquivos para você conferir o download.
+
+## Começando
+
+Na primeira vez que abrir, escolha:
+
+- **Uso individual** — os dados ficam numa pasta do seu computador; não precisa de internet nem de OneDrive;
+- **Trabalho em equipe** — todos usam a mesma pasta do OneDrive/SharePoint;
+- **Projeto de exemplo** — uma LT fictícia com 120 torres para explorar o programa sem cadastrar nada.
+
+![Tela de boas-vindas](docs/capturas/00_boas_vindas.png)
 
 ## O que o programa faz
 
@@ -47,14 +58,14 @@ publica o código SHA-256 dos arquivos para você conferir o download.
 |---|---|
 | ![Resumo da torre](docs/capturas/02_resumo_torre.png) | ![Cadastro de pendência](docs/capturas/03_cadastro_pendencia.png) |
 | ![Dashboard](docs/capturas/04_dashboard.png) | ![Programação](docs/capturas/05_programacao.png) |
-| ![Auditoria](docs/capturas/06_auditoria.png) | ![Diário](docs/capturas/07_diario.png) |
+| ![Auditoria](docs/capturas/06_auditoria.png) | ![Semanário](docs/capturas/07_diario.png) |
 
 ## Requisitos
 
 - Windows 10 (1809+) ou Windows 11, **64 bits**; 4 GB de RAM (8 GB recomendado); tela 1366×768
   ou maior.
-- Internet e aplicativo **OneDrive** sincronizando a pasta de dados do projeto (necessários na
-  versão atual, que é voltada ao trabalho em equipe).
+- **Uso individual:** nada além do Windows.
+- **Modo equipe:** internet e o aplicativo **OneDrive** sincronizando a pasta compartilhada.
 - Detalhes e solução de problemas: [LEIA-ME_INSTALACAO.txt](LEIA-ME_INSTALACAO.txt).
 
 ## ⚠️ Aviso

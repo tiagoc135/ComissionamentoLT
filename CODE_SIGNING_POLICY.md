@@ -24,7 +24,7 @@ authored by this project and are not signed with the project's certificate.
 
 - Signed binaries are built **only** by GitHub Actions on GitHub-hosted runners, from the
   public repository, by the workflow [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml),
-  triggered by a version tag (`v*`).
+  triggered by publishing a GitHub Release with a version tag (`v*`).
 - The workflow runs the automated tests and the program's self-test before anything is
   submitted for signing.
 - Every signing request is **manually approved** by an Approver in SignPath.

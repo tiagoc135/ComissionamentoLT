@@ -120,7 +120,7 @@ class ConexaoBloqueadaDialog(QDialog):
         b_tentar = botao("Tentar novamente", primario=True)
         b_tentar.setDefault(True)
         b_tentar.clicked.connect(lambda: self._fim(self.TENTAR))
-        b_pasta = botao("Escolher outra pasta…")
+        b_pasta = botao("Outra pasta ou uso individual…")
         b_pasta.clicked.connect(lambda: self._fim(self.OUTRA_PASTA))
         b_sair = botao("Sair")
         b_sair.clicked.connect(lambda: self._fim(self.SAIR))

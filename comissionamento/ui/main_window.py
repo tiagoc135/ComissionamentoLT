@@ -32,6 +32,7 @@ from .widgets.torre_grid import definir_escala
 
 class MainWindow(QMainWindow):
     pedir_troca_diretorio = Signal()
+    pedir_exemplo = Signal()
     pedir_assumir = Signal()
     pedir_solicitar = Signal()
     pedir_liberar = Signal()
@@ -175,7 +176,7 @@ class MainWindow(QMainWindow):
     def _menus(self):
         mb = self.menuBar()
         m_arq = mb.addMenu("&Arquivo")
-        self._acao(m_arq, "Trocar diretório de dados…", self.pedir_troca_diretorio.emit)
+        self._acao(m_arq, "Trocar pasta de dados / modo de uso…", self.pedir_troca_diretorio.emit)
         self._acao(m_arq, "Abrir pasta de dados", lambda: QDesktopServices.openUrl(
             QUrl.fromLocalFile(str(self.ctx.paths.raiz))))
         self._acao(m_arq, "Atualizar dados da pasta compartilhada", self.pedir_atualizar.emit,
@@ -196,6 +197,7 @@ class MainWindow(QMainWindow):
         self._acao(m_cad, "Tipos de pendência…", lambda: self.predefinicoes(3))
 
         m_ed = mb.addMenu("&Edição")
+        m_ed.menuAction().setVisible(self.controlador is not None)   # só no modo equipe
         self._acao(m_ed, "Assumir edição", self.pedir_assumir.emit)
         self._acao(m_ed, "Solicitar edição a quem está editando…", self.pedir_solicitar.emit)
         self._acao(m_ed, "Liberar edição", self.pedir_liberar.emit)
@@ -236,6 +238,7 @@ class MainWindow(QMainWindow):
         m_aj = mb.addMenu("A&juda")
         self._acao(m_aj, "Tutorial…", self.tutorial, QKeySequence.HelpContents)
         self._acao(m_aj, "Tour guiado pelas principais funções", self.tour)
+        self._acao(m_aj, "Abrir o projeto de exemplo…", self.pedir_exemplo.emit)
         m_aj.addSeparator()
         self._acao(m_aj, "Leia-me: instalação e solução de problemas", self.leia_me)
         self._acao(m_aj, "Sobre", self.sobre)
@@ -260,7 +263,8 @@ class MainWindow(QMainWindow):
         self.pg_equip.recarregar()
         self.pg_config.recarregar()
         self._atualizar_sino()
-        self.statusBar().showMessage(f"Dados em: {self.ctx.paths.raiz}")
+        modo = "Modo equipe — " if self.controlador is not None else ""
+        self.statusBar().showMessage(f"{modo}Dados em: {self.ctx.paths.raiz}")
 
     def abrir_torre(self, torre_id: int):
         if torre_id is None or not self.ctx.torres.obter(torre_id):

@@ -61,6 +61,7 @@ class AppConfig:
     email_cfg: dict | None = None
     exigir_onedrive: bool = True
     interface: dict = field(default_factory=dict)   # acessibilidade, agrupamento, dashboard…
+    modos: dict = field(default_factory=dict)       # pasta -> "EQUIPE" | "INDIVIDUAL"
 
     @property
     def arquivo(self) -> Path:
@@ -78,7 +79,8 @@ class AppConfig:
                            notificacoes_cfg=d.get("notificacoes_cfg"),
                            email_cfg=d.get("email_cfg"),
                            exigir_onedrive=d.get("exigir_onedrive", True),
-                           interface=d.get("interface") or {})
+                           interface=d.get("interface") or {},
+                           modos=d.get("modos") or {})
             except (json.JSONDecodeError, OSError):
                 pass
         return cls()
@@ -88,6 +90,19 @@ class AppConfig:
         tmp = self.arquivo.with_suffix(".tmp")
         tmp.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, self.arquivo)
+
+    @staticmethod
+    def _chave(caminho: str) -> str:
+        return os.path.normcase(str(Path(caminho).resolve()))
+
+    def modo(self, caminho: str | None) -> str:
+        """Modo de uso da pasta. Pastas antigas (sem registro) eram sempre de equipe."""
+        if not caminho:
+            return "INDIVIDUAL"
+        return self.modos.get(self._chave(caminho), "EQUIPE")
+
+    def definir_modo(self, caminho: str, modo: str) -> None:
+        self.modos[self._chave(caminho)] = modo
 
     def definir_data_dir(self, caminho: str) -> None:
         caminho = str(Path(caminho))

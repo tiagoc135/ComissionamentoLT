@@ -44,10 +44,11 @@ class Aplicacao:
             return False
         data_dir = self.config.data_dir
         if not data_dir or not Path(data_dir).exists():
-            data_dir = self._escolher_diretorio(primeira_vez=not data_dir, atual=data_dir)
-            if not data_dir:
+            esc = self._escolher_diretorio(primeira_vez=not data_dir, atual=data_dir)
+            if not esc:
                 return False
-        return self.abrir_pasta(data_dir)
+            return self.abrir_pasta(*esc)
+        return self.abrir_pasta(data_dir, self.config.modo(data_dir))
 
     def _garantir_usuario(self) -> bool:
         if self.config.nome_usuario:
@@ -75,13 +76,19 @@ class Aplicacao:
                 self.ctrl.alterar_usuario(dlg.nome)
             self._atualizar_titulo()
 
-    def _escolher_diretorio(self, primeira_vez=False, atual=None) -> str | None:
+    def _escolher_diretorio(self, primeira_vez=False, atual=None):
+        """Retorna (pasta, modo, exemplo) ou None."""
         from ..ui.dialogs.diretorio_dialog import DiretorioDialog
-        dlg = DiretorioDialog(atual=atual, primeira_vez=primeira_vez, parent=self.janela)
-        return dlg.escolhido if dlg.exec() else None
+        modo = self.config.modo(atual) if atual else None
+        dlg = DiretorioDialog(atual=atual, primeira_vez=primeira_vez, parent=self.janela,
+                              modo_atual=modo)
+        res = (dlg.escolhido, dlg.modo, dlg.exemplo) if dlg.exec() else None
+        dlg.deleteLater()
+        return res
 
-    def _portao_conexao(self, data_dir: str) -> str | None:
-        """Só deixa passar com internet + pasta válida. Retorna a pasta (pode ter mudado)."""
+    def _portao_conexao(self, data_dir: str):
+        """Modo equipe: só deixa passar com internet + pasta válida.
+        Retorna (pasta, modo, exemplo) — o usuário pode trocar de pasta ou de modo — ou None."""
         from ..ui.dialogs.acesso_dialogs import ConexaoBloqueadaDialog, executar_com_espera
         while True:
             r = executar_com_espera("Verificando conexão",
@@ -90,25 +97,36 @@ class Aplicacao:
                                     lambda: conectividade.verificar(
                                         data_dir, self.config.exigir_onedrive), self.janela)
             if r.ok:
-                return data_dir
+                return data_dir, "EQUIPE", False
             dlg = ConexaoBloqueadaDialog(r, data_dir, self.janela)
             dlg.exec()
             if dlg.escolha == ConexaoBloqueadaDialog.TENTAR:
                 continue
             if dlg.escolha == ConexaoBloqueadaDialog.OUTRA_PASTA:
                 nova = self._escolher_diretorio(atual=data_dir)
+                if nova and nova[1] != "EQUIPE":
+                    return nova                     # trocou para uso individual / exemplo
                 if nova:
-                    data_dir = nova
+                    data_dir = nova[0]
                 continue
             return None
 
-    def abrir_pasta(self, data_dir: str) -> bool:
+    def abrir_pasta(self, data_dir: str, modo: str | None = None, exemplo: bool = False) -> bool:
         from ..ui.sessao_controller import ControladorSessao
-        data_dir = self._portao_conexao(data_dir)
-        if not data_dir:
-            return False
+        modo = modo or self.config.modo(data_dir)
+        if modo != "EQUIPE" and (Path(data_dir) / ".sessao").is_dir():
+            modo, exemplo = "EQUIPE", False        # pasta usada por uma equipe: nunca abrir direto
+        if modo == "EQUIPE":
+            esc = self._portao_conexao(data_dir)
+            if not esc:
+                return False
+            data_dir, modo, exemplo = esc
+        if modo != "EQUIPE":
+            return self._abrir_individual(data_dir, exemplo)
         if self.ctrl:
             self.ctrl.encerrar()
+        self.config = AppConfig.carregar()
+        self.config.definir_modo(data_dir, "EQUIPE")
         self.config.definir_data_dir(data_dir)
         self.paths = DataPaths(data_dir)
         self.paths.garantir()
@@ -124,6 +142,60 @@ class Aplicacao:
             if not r.ok and r.dono:
                 self._aviso_leitura(r)
         return ok
+
+    def _abrir_individual(self, data_dir: str, exemplo: bool = False) -> bool:
+        """Uso individual: banco aberto direto na pasta, sem OneDrive, internet nem trava."""
+        from ..services import exemplo as exemplo_mod
+        from ..ui.dialogs.acesso_dialogs import executar_com_espera
+        from ..ui.edicao import EstadoEdicao
+        if self.ctrl:
+            self.ctrl.encerrar()
+            self.ctrl = None
+        try:
+            paths = DataPaths(data_dir)
+            novo_projeto = not DataPaths.parece_diretorio_de_dados(data_dir)
+            novo = Contexto(str(paths.raiz))
+            if exemplo and novo_projeto and not novo.torres.listar_resumo():
+                executar_com_espera("Projeto de exemplo", "Criando o projeto de exemplo…",
+                                    lambda: exemplo_mod.criar(novo), self.janela)
+        except BancoMaisNovoError as e:
+            QMessageBox.critical(self.janela, APP_NAME, str(e))
+            return False
+        except Exception as e:  # noqa: BLE001
+            QMessageBox.critical(self.janela, APP_NAME, f"Não foi possível abrir os dados:\n\n{e}")
+            return False
+        self.config = AppConfig.carregar()
+        self.config.definir_modo(data_dir, "INDIVIDUAL")
+        self.config.definir_data_dir(data_dir)
+        self.paths = novo.paths
+        self._migrar_preferencias_antigas(novo)
+        antigo = self.ctx if self.ctx is not novo else None
+        aba, geometria = (self.janela.abas.currentIndex(), self.janela.saveGeometry()) \
+            if self.janela else (0, None)
+        self.ctx = novo
+        EstadoEdicao.instancia().definir(True, "")
+        self._montar_janela(aba, geometria)
+        if antigo:
+            antigo.fechar()
+        if exemplo:
+            QMessageBox.information(
+                self.janela, "Projeto de exemplo",
+                "Este é um projeto de exemplo com dados fictícios: uma LT com 120 torres em 3 "
+                "trechos.\n\nClique numa torre para ver o resumo, explore as abas e gere os "
+                "relatórios à vontade. Quando quiser começar o seu projeto, use Arquivo → "
+                "Trocar pasta de dados / modo.")
+        return True
+
+    def abrir_exemplo(self):
+        from ..ui.dialogs.diretorio_dialog import EXEMPLO, sugestao
+        if QMessageBox.question(self.janela, "Projeto de exemplo",
+                                "Abrir o projeto de exemplo (dados fictícios)?\n\nO projeto "
+                                "atual é fechado (nada é perdido) e você pode voltar a ele em "
+                                "Arquivo → Trocar pasta de dados / modo.") != QMessageBox.Yes:
+            return
+        if self.ctrl and self.ctrl.editando:
+            self.ctrl.publicar_agora()
+        self._abrir_individual(sugestao(EXEMPLO), exemplo=True)
 
     def _tentar_assumir(self):
         dlg_texto = ("Verificando se outro usuário está editando…\n"
@@ -237,6 +309,7 @@ class Aplicacao:
         self.janela.pedir_liberar.connect(self.liberar_edicao)
         self.janela.pedir_atualizar.connect(self.atualizar_dados)
         self.janela.pedir_alterar_usuario.connect(self.alterar_usuario)
+        self.janela.pedir_exemplo.connect(self.abrir_exemplo)
         self.janela.fechando.connect(self.ao_fechar)
         if geometria is not None:
             self.janela.restoreGeometry(geometria)
@@ -254,6 +327,8 @@ class Aplicacao:
 
     def _atualizar_estado_edicao(self):
         from ..ui.edicao import EstadoEdicao
+        if self.ctrl is None:
+            return
         pode = bool(self.ctrl and self.ctrl.editando and self.ctrl.conectado)
         EstadoEdicao.instancia().definir(pode, "" if pode else self._motivo_leitura())
         if self.ctx:
@@ -261,13 +336,14 @@ class Aplicacao:
 
     def _atualizar_titulo(self):
         if self.janela:
-            modo = "editando" if self.ctrl and self.ctrl.editando else "somente leitura"
+            modo = ("uso individual" if self.ctrl is None else
+                    "editando" if self.ctrl.editando else "somente leitura")
             self.janela.setWindowTitle(f"{APP_NAME} — {self.config.nome_usuario} ({modo})")
 
     # ------------------------------------------------------------------ pedidos de edição
     def solicitar_edicao(self):
         from ..ui.dialogs.pedido_edicao import SolicitarEdicaoDialog
-        if self.ctrl.editando:
+        if self.ctrl is None or self.ctrl.editando:
             return
         if not self.ctrl.conectado:
             QMessageBox.warning(self.janela, APP_NAME, "Sem conexão: não é possível pedir a "
@@ -324,7 +400,7 @@ class Aplicacao:
             self._pedido_aberto = False
 
     def assumir_edicao(self):
-        if self.ctrl.editando:
+        if self.ctrl is None or self.ctrl.editando:
             return
         if not self.ctrl.conectado:
             QMessageBox.warning(self.janela, APP_NAME, "Sem conexão: não é possível assumir a "
@@ -349,7 +425,7 @@ class Aplicacao:
             self.ctrl.tick()
 
     def liberar_edicao(self):
-        if not self.ctrl.editando:
+        if self.ctrl is None or not self.ctrl.editando:
             return
         self.ctrl.publicar_agora()
         if self.ctrl.publicacao_pendente:
@@ -363,7 +439,7 @@ class Aplicacao:
         self.abrir_modo(editar=False)
 
     def atualizar_dados(self):
-        if self.ctrl.editando:
+        if self.ctrl is None or self.ctrl.editando:
             self.janela.recarregar()          # quem edita já tem a versão mais recente
             return
         if self.janela.barra_sessao:
@@ -402,11 +478,17 @@ class Aplicacao:
             pass
 
     def trocar_diretorio(self):
-        novo = self._escolher_diretorio(atual=str(self.paths.raiz) if self.paths else None)
-        if novo and (not self.paths or Path(novo).resolve() != self.paths.raiz.resolve()):
-            if self.ctrl and self.ctrl.editando:
-                self.ctrl.publicar_agora()
-            self.abrir_pasta(novo)
+        esc = self._escolher_diretorio(atual=str(self.paths.raiz) if self.paths else None)
+        if not esc:
+            return
+        pasta, modo, exemplo = esc
+        mesma = self.paths and Path(pasta).resolve() == self.paths.raiz.resolve()
+        modo_atual = "INDIVIDUAL" if self.ctrl is None else "EQUIPE"
+        if mesma and modo == modo_atual and not exemplo:
+            return
+        if self.ctrl and self.ctrl.editando:
+            self.ctrl.publicar_agora()
+        self.abrir_pasta(pasta, modo, exemplo)
 
     def ao_fechar(self):
         if self.ctrl:
@@ -498,6 +580,21 @@ def _autoteste(app: QApplication) -> int:
         achados = AuditoriaService(ctx).executar()
         pr = RelatorioResumoPeriodo(ctx).gerar_resumo(rp.gerar(ctx, "SEMANA"))
         ok = ok and modelo.exists() and analise.aba == "Torres" and bool(achados) and pr.exists()
+        # v0.7: projeto de exemplo (fotos geradas com Pillow) e tela de boas-vindas
+        from pathlib import Path as _P
+        from ..services import exemplo
+        from ..ui.dialogs.diretorio_dialog import DiretorioDialog
+        ex = Contexto(str(_P(tmp) / "exemplo"))
+        exemplo.criar(ex, _P(tmp) / "fotos_exemplo")
+        ok = ok and len(ex.torres.listar_resumo()) == 120
+        ex.fechar()
+        boas = DiretorioDialog(primeira_vez=True)
+        boas.show()
+        app.processEvents()
+        boas.close()
+        boas.deleteLater()
+        del boas
+        app.processEvents()
         janela.recarregar()
         app.processEvents()
         janela.reconstruindo = True

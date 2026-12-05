@@ -2,7 +2,7 @@
 ; Compilar:  "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" build\installer.iss
 
 #define AppNome "Comissionamento LT Simplificado"
-#define AppVersao "0.6.0"
+#define AppVersao "0.7.0"
 #define AppExe "ComissionamentoLT.exe"
 
 #define AppAutor "Tiago Carvalho Gomes"
