@@ -1,0 +1,173 @@
+name: Build Windows (.exe + instalador)
+
+# - Envio para o ramo main ou execução manual: testa, compila e guarda o instalador e o .zip
+#   portátil em "Artifacts" (aba Actions).
+# - Release publicada no site (Releases → Draft a new release → tag v0.6.0 → Publish release):
+#   faz o mesmo e ANEXA à Release o instalador, o .zip portátil, o LEIA-ME e os códigos SHA-256
+#   (leva uns 10 minutos depois de publicar).
+# - Assinatura digital (SignPath Foundation): fica DESLIGADA até você configurar no repositório
+#   o segredo SIGNPATH_API_TOKEN e as variáveis SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG
+#   e SIGNPATH_SIGNING_POLICY_SLUG (Settings → Secrets and variables → Actions).
+#   Só versões com tag são assinadas, e cada assinatura precisa da sua aprovação no SignPath.
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write        # para criar o rascunho da Release nas tags
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      ASSINAR: ${{ secrets.SIGNPATH_API_TOKEN != '' && startsWith(github.ref, 'refs/tags/v') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-build.txt
+
+      - name: Testes
+        run: pytest -q tests
+
+      - name: Versão do programa
+        id: versao
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path comissionamento/__init__.py -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
+          "versao=$v" >> $env:GITHUB_OUTPUT
+          if ("${{ github.event_name }}" -eq "release" -and "${{ github.ref_name }}" -ne "v$v") {
+            throw "A tag ${{ github.ref_name }} não corresponde à versão do programa ($v)."
+          }
+
+      - name: PyInstaller
+        run: pyinstaller build/comissionamento.spec --noconfirm --clean --distpath build/dist --workpath build/work
+
+      - name: Autoteste do .exe
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $p = Start-Process -FilePath "build/dist/ComissionamentoLT/ComissionamentoLT.exe" -ArgumentList "--autoteste" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Autoteste falhou ($($p.ExitCode))" }
+
+      # ---------------------------------------------------------------- assinatura do programa
+      - name: Enviar programa para assinatura
+        if: env.ASSINAR == 'true'
+        id: art_programa
+        uses: actions/upload-artifact@v4
+        with:
+          name: programa-nao-assinado
+          path: build/dist/ComissionamentoLT
+
+      - name: Assinar programa (SignPath — aguarda aprovação manual)
+        if: env.ASSINAR == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: programa
+          github-artifact-id: ${{ steps.art_programa.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/dist/ComissionamentoLT
+
+      # ---------------------------------------------------------------- instalador e .zip
+      - name: Instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" build\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup falhou" }
+
+      - name: Enviar instalador para assinatura
+        if: env.ASSINAR == 'true'
+        id: art_instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: instalador-nao-assinado
+          path: build/instalador/*.exe
+
+      - name: Assinar instalador (SignPath — aguarda aprovação manual)
+        if: env.ASSINAR == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: instalador
+          github-artifact-id: ${{ steps.art_instalador.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/instalador
+
+      - name: Versão portátil (.zip) e SHA-256
+        shell: pwsh
+        run: |
+          $v = "${{ steps.versao.outputs.versao }}"
+          Copy-Item LICENSE build/dist/ComissionamentoLT/LICENSE.txt
+          Copy-Item LEIA-ME_INSTALACAO.txt build/dist/ComissionamentoLT/
+          Copy-Item AVISOS_DE_TERCEIROS.md build/dist/ComissionamentoLT/AVISOS_DE_TERCEIROS.txt
+          Copy-Item POLITICA_DE_PRIVACIDADE.md build/dist/ComissionamentoLT/POLITICA_DE_PRIVACIDADE.txt
+          New-Item -ItemType Directory -Force build/pacote | Out-Null
+          Compress-Archive -Path build/dist/ComissionamentoLT -DestinationPath "build/pacote/ComissionamentoLT_${v}_portatil.zip"
+          Copy-Item build/instalador/*.exe build/pacote/
+          Copy-Item LEIA-ME_INSTALACAO.txt build/pacote/
+          Get-ChildItem build/pacote -File | Where-Object Name -ne "SHA256SUMS.txt" | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content build/pacote/SHA256SUMS.txt -Encoding ascii
+          Get-Content build/pacote/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ComissionamentoLT-windows
+          path: build/pacote/*
+
+      - name: Anexar arquivos à Release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assinado = if ($env:ASSINAR -eq 'true') { "Arquivos **assinados digitalmente** (SignPath Foundation)." } else { "Arquivos **sem assinatura digital** — confira o SHA-256 abaixo e veja o LEIA-ME para o aviso do Windows SmartScreen." }
+          $notas = @"
+          ## Comissionamento LT Simplificado ${{ github.ref_name }}
+
+          Programa gratuito e de código aberto (licença MIT) para Windows 10/11 64 bits que organiza o comissionamento de linhas de transmissão torre a torre: torres, pendências com evidências, soluções, programação das fases, agenda, equipamentos, dashboard, auditoria dos dados e relatórios em PDF/Excel, com trabalho em equipe numa pasta do OneDrive.
+
+          **Download:** `Setup_ComissionamentoLT_${{ steps.versao.outputs.versao }}.exe` (instalador, recomendado) ou o `.zip` portátil. Leia o `LEIA-ME_INSTALACAO.txt` antes de instalar.
+
+          $assinado
+
+          ### SHA-256
+          ``````
+          $(Get-Content build/pacote/SHA256SUMS.txt -Raw)
+          ``````
+
+          _Novidades desta versão: veja LEIAME.md._
+          "@
+          $tag = "${{ github.ref_name }}"
+          gh release upload $tag build/pacote/* --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao anexar os arquivos à Release" }
+          # mantém a descrição escrita no site; se estiver vazia, usa a descrição padrão
+          $atual = gh release view $tag --json body -q .body
+          if ([string]::IsNullOrWhiteSpace($atual)) {
+            $notas | Set-Content notas.md -Encoding utf8
+          } else {
+            ($atual.TrimEnd() + "`n`n### SHA-256`n```````n" + (Get-Content build/pacote/SHA256SUMS.txt -Raw) + "```````n") | Set-Content notas.md -Encoding utf8
+          }
+          gh release edit $tag --notes-file notas.md
