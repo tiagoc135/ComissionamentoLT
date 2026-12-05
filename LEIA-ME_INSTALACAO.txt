@@ -1,0 +1,259 @@
+﻿=====================================================================================
+  COMISSIONAMENTO LT SIMPLIFICADO — LEIA-ME DE INSTALAÇÃO (versão 0.6.0)
+=====================================================================================
+
+Este guia explica como instalar o programa no Windows, o que fazer se o Windows ou o
+antivírus disser que ele é perigoso, e como resolver os problemas mais comuns.
+
+ÍNDICE
+  1. Arquivos fornecidos
+  2. Requisitos mínimos e recomendados
+  3. Instalação passo a passo (instalador)
+  4. Versão portátil (sem instalar)
+  5. Primeira execução
+  6. "O Windows protegeu o computador" e outros avisos de segurança
+  7. Problemas comuns e soluções
+  8. Atualizar, desinstalar e onde ficam os dados
+  9. Antes de pedir suporte
+
+
+-------------------------------------------------------------------------------------
+1. ARQUIVOS FORNECIDOS
+-------------------------------------------------------------------------------------
+  • Setup_ComissionamentoLT_0.6.0.exe  -> INSTALADOR (recomendado). Cria atalhos no menu
+                                          Iniciar/área de trabalho e permite as notificações
+                                          do Windows com o programa fechado.
+  • ComissionamentoLT_0.6.0_portatil.zip -> VERSÃO PORTÁTIL: basta descompactar e executar
+                                          ComissionamentoLT.exe (útil quando não é permitido
+                                          instalar programas).
+
+  Todos os usuários do mesmo projeto devem usar a MESMA versão do programa.
+
+
+-------------------------------------------------------------------------------------
+2. REQUISITOS MÍNIMOS E RECOMENDADOS
+-------------------------------------------------------------------------------------
+  SOFTWARE
+    Mínimo .......... Windows 10 64 bits, versão 1809 ou mais recente
+    Recomendado ..... Windows 10 22H2 ou Windows 11 (64 bits), com atualizações em dia
+    Não funciona .... Windows 7/8/8.1 e qualquer Windows de 32 bits
+    Windows em ARM .. funciona no Windows 11 ARM (emulação x64), um pouco mais lento
+    OneDrive ........ aplicativo OneDrive instalado, conectado e sincronizando a pasta
+                      compartilhada do projeto (OneDrive pessoal, OneDrive corporativo ou
+                      biblioteca do SharePoint/Teams sincronizada)
+    Leitor de PDF e Excel (ou equivalente) para abrir os relatórios e as planilhas exportadas
+    Não é preciso instalar Python, .NET nem Visual C++ — tudo já vem dentro do programa.
+
+  HARDWARE
+                      Mínimo                         Recomendado
+    Processador ..... 2 núcleos, 64 bits, ~2 GHz      4 núcleos ou mais
+    Memória RAM ..... 4 GB                           8 GB ou mais
+    Disco ........... 400 MB para o programa          SSD; reserve espaço no OneDrive
+                      + espaço para fotos/vídeos      para as evidências (fotos e vídeos
+                        e relatórios                  costumam ocupar vários GB)
+    Tela ............ 1366 x 768                     1920 x 1080
+    Internet ........ obrigatória para editar          banda larga estável
+                      (o OneDrive precisa sincronizar)
+
+  PERMISSÕES
+    • Não é preciso ser administrador: escolha "Instalar apenas para mim" no instalador.
+    • É preciso permissão de LEITURA e GRAVAÇÃO na pasta compartilhada do OneDrive.
+
+
+-------------------------------------------------------------------------------------
+3. INSTALAÇÃO PASSO A PASSO (INSTALADOR)
+-------------------------------------------------------------------------------------
+  1. Copie o arquivo Setup_ComissionamentoLT_0.6.0.exe para o computador (por exemplo,
+     para a pasta Downloads). Evite executar direto de um pendrive ou de dentro do e-mail.
+  2. Dê dois cliques no arquivo.
+     - Se aparecer "O Windows protegeu o computador", veja a seção 6.
+  3. Na pergunta sobre o modo de instalação, escolha "Instalar apenas para mim" — não pede
+     senha de administrador. ("Instalar para todos os usuários" exige administrador.)
+  4. Avance pelas telas. Em "Tarefas adicionais":
+     - "Criar atalho na área de trabalho" (opcional);
+     - "Avisar prazos de pendências mesmo com o programa fechado" (recomendado: inicia um
+       pequeno agente junto com o Windows para mostrar as notificações).
+  5. Clique em "Instalar" e, no final, deixe marcado "Abrir o Comissionamento LT Simplificado".
+
+  Local padrão da instalação:
+    apenas para mim ...... C:\Users\<você>\AppData\Local\Programs\Comissionamento LT Simplificado
+    para todos ........... C:\Program Files\Comissionamento LT Simplificado
+
+
+-------------------------------------------------------------------------------------
+4. VERSÃO PORTÁTIL (SEM INSTALAR)
+-------------------------------------------------------------------------------------
+  1. ANTES de descompactar: clique com o botão direito no .zip -> Propriedades -> marque
+     "Desbloquear" (se existir) -> OK. Isso evita avisos de segurança em cada arquivo.
+  2. Clique com o botão direito -> "Extrair tudo..." para uma pasta LOCAL, de caminho curto,
+     por exemplo C:\Programas\ComissionamentoLT
+     - NÃO extraia dentro da pasta do OneDrive nem na pasta do projeto.
+     - NÃO execute de dentro do .zip (sem extrair): o programa não funciona assim.
+  3. Execute ComissionamentoLT.exe (pode criar um atalho: botão direito -> Enviar para ->
+     Área de trabalho).
+  Na versão portátil as notificações com o programa fechado não são configuradas
+  automaticamente.
+
+
+-------------------------------------------------------------------------------------
+5. PRIMEIRA EXECUÇÃO
+-------------------------------------------------------------------------------------
+  1. Informe seu NOME (aparece para os outros usuários e no histórico). Pode ser trocado
+     depois em Usuário -> Alterar meu nome de usuário.
+  2. Escolha a PASTA DE DADOS do projeto: a pasta compartilhada do OneDrive/SharePoint
+     combinada com a equipe (todos devem apontar para a mesma pasta).
+     Dica: no Explorador de Arquivos, clique com o botão direito nessa pasta e escolha
+     "Sempre manter neste dispositivo".
+  3. O programa verifica a internet e a pasta. Se ninguém estiver editando, você entra
+     editando; senão, entra em SOMENTE LEITURA e pode usar "Solicitar edição".
+  4. Na primeira vez é oferecido um tour guiado (também em Ajuda -> Tour guiado).
+
+
+-------------------------------------------------------------------------------------
+6. "O WINDOWS PROTEGEU O COMPUTADOR" E OUTROS AVISOS DE SEGURANÇA
+-------------------------------------------------------------------------------------
+  POR QUE ACONTECE
+    O programa ainda não tem assinatura digital paga (certificado de "editor verificado")
+    e é baixado por poucas pessoas. Por isso o Windows SmartScreen, o navegador e alguns
+    antivírus tratam o arquivo como "desconhecido". Isso NÃO significa que há vírus — mas só
+    libere o arquivo se ele veio de uma fonte confiável (a pessoa/empresa responsável pelo
+    programa). Na dúvida, peça para a TI analisar o arquivo antes.
+
+  6.1 Windows SmartScreen — tela azul "O Windows protegeu o computador"
+      1. Clique em "Mais informações" (link pequeno, abaixo do texto).
+      2. Confira: Editor = "Editor desconhecido"; Aplicativo = Setup_ComissionamentoLT...
+      3. Clique em "Executar assim mesmo".
+      O aviso aparece só na primeira vez para aquele arquivo.
+
+  6.2 Navegador bloqueou o download
+      • Microsoft Edge ("... não é baixado com frequência" / "pode ser perigoso"):
+        abra os Downloads (Ctrl+J) -> passe o mouse sobre o arquivo -> "..." -> "Manter"
+        -> "Mostrar mais" -> "Manter assim mesmo".
+      • Google Chrome ("Arquivo suspeito bloqueado"): Downloads (Ctrl+J) -> "Manter" /
+        "Baixar arquivo suspeito".
+      • Alternativa: receber o instalador pela pasta compartilhada do OneDrive/Teams.
+
+  6.3 Antivírus (Microsoft Defender ou outro) apagou ou colocou o programa em quarentena
+      Programas feitos com Python/PyInstaller às vezes geram "falso positivo".
+      • Microsoft Defender: Iniciar -> "Segurança do Windows" -> Proteção contra vírus e
+        ameaças -> Histórico de proteção -> selecione o item -> Ações -> "Restaurar" (ou
+        "Permitir no dispositivo").
+      • Depois reinstale o programa (arquivos podem ter sido removidos de dentro da pasta).
+      • Em computador da empresa, quem decide é a TI: peça para liberar o arquivo/pasta de
+        instalação. Envie o arquivo para análise em https://www.microsoft.com/wdsi/filesubmission
+        como "Software developer"/"Incorrectly detected" para reduzir o falso positivo.
+
+  6.4 Windows 11 — "Controle Inteligente de Aplicativos" (Smart App Control) bloqueou
+      Esse recurso bloqueia programas sem assinatura e NÃO tem botão "executar assim mesmo".
+      • Use outro computador, peça à TI, ou aguarde uma versão assinada digitalmente.
+      • Desligar o recurso (Segurança do Windows -> Controle de aplicativos e do navegador ->
+        Controle Inteligente de Aplicativos -> Desligado) é possível, mas ele NÃO pode ser
+        religado sem reinstalar o Windows. Só faça com orientação da TI.
+
+  6.5 Computador corporativo (AppLocker / política da empresa)
+      Mensagem "Este aplicativo foi bloqueado pelo administrador do sistema" ou o
+      instalador nem abre: só a TI pode liberar. Informe o nome do arquivo e a pasta.
+
+  6.6 "Acesso a pastas controladas" (proteção contra ransomware)
+      O programa abre, mas dá erro ao salvar relatórios, anexos ou dados em Documentos/
+      OneDrive. Segurança do Windows -> Proteção contra vírus e ameaças -> Gerenciar proteção
+      contra ransomware -> "Permitir um aplicativo pelo Acesso a pastas controladas" ->
+      adicione ComissionamentoLT.exe.
+
+
+-------------------------------------------------------------------------------------
+7. PROBLEMAS COMUNS E SOLUÇÕES
+-------------------------------------------------------------------------------------
+  INSTALAÇÃO
+  • Pede senha de administrador ............ Escolha "Instalar apenas para mim".
+  • "Este aplicativo não pode ser executado no seu PC" ... O Windows é de 32 bits ou
+                                              muito antigo. Veja os requisitos (seção 2).
+  • "Arquivo em uso" ao instalar/atualizar .. Feche o programa e o agente de notificações
+                                              (ícone perto do relógio ->
+                                              Encerrar notificações) e repita.
+  • Instalação interrompida/arquivos faltando  Antivírus removeu arquivos: veja 6.3 e
+                                              reinstale.
+
+  AO ABRIR
+  • Não abre ou fecha sozinho ............... Veja 6.3 (quarentena). Reinstale. Se persistir,
+                                              envie o arquivo de erros (seção 9).
+  • Abre com letras borradas/tamanho estranho  Botão direito no atalho -> Propriedades ->
+                                              Compatibilidade -> Alterar configurações de
+                                              DPI alto -> "Substituir comportamento de DPI
+                                              alto" = Aplicativo. Ou use Exibir -> Aumentar/
+                                              Diminuir fonte dentro do programa.
+  • Janela fora da tela (dois monitores) .... Alt+Espaço -> Mover, ou Windows+Seta.
+  • Executou de dentro do .zip .............. Extraia primeiro (seção 4).
+
+  CONEXÃO E ONEDRIVE
+  • "Sem conexão com a internet" (mas a internet funciona) ... Rede corporativa com proxy
+      ou firewall bloqueando o teste de conexão do Windows. Peça à TI para liberar o acesso
+      a www.msftconnecttest.com e saída HTTPS. As barrinhas de sinal podem mostrar sinal
+      médio nessas redes — é normal.
+  • "A pasta de dados não está dentro de uma pasta sincronizada pelo OneDrive" ...
+      Escolha a pasta compartilhada que aparece em "OneDrive - <empresa>" ou a biblioteca do
+      SharePoint/Teams sincronizada (botão "Sincronizar" no SharePoint).
+  • "O aplicativo OneDrive não está em execução" ... Abra o OneDrive pelo menu Iniciar e
+      aguarde a nuvem ficar azul/verde sem setas de sincronização.
+  • Dados demoram a aparecer para os colegas ... O OneDrive pode levar de segundos a alguns
+      minutos. Use "Atualizar dados". Marque a pasta como "Sempre manter neste dispositivo".
+  • Arquivos com "-NOMEDOPC" no nome (cópias de conflito) ... Não abra nem apague o banco
+      manualmente. O programa avisa na barra superior; informe o responsável pelo projeto.
+  • "Sem permissão de gravação na pasta compartilhada" ... Peça ao dono da pasta permissão
+      de EDIÇÃO (não apenas visualização) e veja também o item 6.6.
+  • Caminho muito longo / erro ao anexar ... Use uma pasta de dados com caminho mais curto
+      e nomes de arquivo menores (o Windows limita caminhos a ~260 caracteres).
+
+  EDIÇÃO ENTRE VÁRIOS USUÁRIOS
+  • "Fulano está editando" e você precisa editar ... Use "Solicitar edição". A pessoa tem 15 s
+      para aceitar; se não responder, o pedido é recusado e você pode tentar de novo.
+  • Pedido aceito, mas "Aguardando o OneDrive entregar os dados" demora ... Verifique se o
+      OneDrive está sincronizando. A edição fica reservada para você por 3 minutos; depois
+      use "Assumir edição".
+  • "Atualize o programa (outro usuário já usa uma versão mais nova)" ... Instale a mesma
+      versão usada pela equipe.
+  • Relógio do computador errado ... Configurações -> Hora e idioma -> "Definir hora
+      automaticamente". Relógio muito errado atrapalha a trava de edição.
+
+  NOTIFICAÇÕES E E-MAIL
+  • Notificações do Windows não aparecem ... Configurações -> Sistema -> Notificações:
+      ative as notificações e verifique "Não incomodar"/"Assistente de foco". Confira se o
+      agente está ativo: Gerenciador de Tarefas -> Aplicativos de inicialização ->
+      "Comissionamento LT" = Habilitado.
+  • E-mail não é enviado ... Microsoft 365: a TI precisa permitir "SMTP AUTH" para a conta.
+      Gmail: use uma "senha de app". A porta 587 pode estar bloqueada na rede da empresa.
+
+  RELATÓRIOS
+  • Erro ao salvar Excel/PDF ... O arquivo com o mesmo nome está aberto no Excel/leitor de
+      PDF: feche-o e gere de novo. Veja também o item 6.6.
+
+
+-------------------------------------------------------------------------------------
+8. ATUALIZAR, DESINSTALAR E ONDE FICAM OS DADOS
+-------------------------------------------------------------------------------------
+  ATUALIZAR: feche o programa e execute o instalador da nova versão por cima da antiga.
+  Os dados são mantidos. Combine com a equipe para que todos atualizem juntos.
+
+  DESINSTALAR: Configurações -> Aplicativos -> Comissionamento LT Simplificado ->
+  Desinstalar. A pasta de dados do projeto NÃO é apagada.
+
+  ONDE FICAM AS INFORMAÇÕES
+    • Dados do projeto (banco, anexos, relatórios, exportações, backups):
+        na pasta compartilhada escolhida (OneDrive/SharePoint).
+    • Preferências deste usuário (nome, pasta escolhida, notificações, acessibilidade):
+        %APPDATA%\ComissionamentoLT
+    • Cópias locais de trabalho/leitura do banco (não sincronizadas):
+        %LOCALAPPDATA%\ComissionamentoLT
+    (Para abrir: tecle Windows+R, cole o caminho e tecle Enter.)
+
+
+-------------------------------------------------------------------------------------
+9. ANTES DE PEDIR SUPORTE
+-------------------------------------------------------------------------------------
+  Envie ao responsável pelo programa:
+    • a versão do programa (Ajuda -> Sobre) e a versão do Windows (Windows+R -> winver);
+    • uma captura de tela da mensagem de erro;
+    • o arquivo de erros: %APPDATA%\ComissionamentoLT\erros.log (se existir);
+    • se o problema for de dados, rode Ferramentas -> Auditoria dos dados e exporte a lista.
+
+=====================================================================================
